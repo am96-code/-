@@ -116,7 +116,7 @@ export const ALL_UNITS: UnitData[] = [
     id: 2,
     title: 'الوحدة 2: ما قبل الجبر',
     subtitle: 'من الحساب إلى التفكير الرمزي',
-    lessonIds: [8, 9, 10, 11, 12],
+    lessonIds: [],
     retestQuestions: [
       {
         id: 'u2-r1',
@@ -222,7 +222,7 @@ export const ALL_UNITS: UnitData[] = [
     id: 3,
     title: 'الوحدة 3: الجبر 1',
     subtitle: 'بناء العلاقات والمعادلات',
-    lessonIds: [13, 14, 15, 16, 17],
+    lessonIds: [],
     retestQuestions: [
       {
         id: 'u3-r1',
@@ -327,7 +327,7 @@ export const ALL_UNITS: UnitData[] = [
     id: 4,
     title: 'الوحدة 4: الجبر 2',
     subtitle: 'العلاقات الجبرية المتقدمة',
-    lessonIds: [18, 19, 20, 21, 22],
+    lessonIds: [],
     retestQuestions: [
       {
         id: 'u4-r1',
@@ -432,7 +432,7 @@ export const ALL_UNITS: UnitData[] = [
     id: 5,
     title: 'الوحدة 5: ما قبل التفاضل والتكامل',
     subtitle: 'فهم الدوال والتغير والاستعداد للتحليل',
-    lessonIds: [23, 24, 25, 26, 27, 28],
+    lessonIds: [],
     retestQuestions: [
       {
         id: 'u5-r1',

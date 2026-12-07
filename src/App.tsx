@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
-import type { AppScreen, NotationMode, QuickTestSummary, QuizQuestion, UserProfile } from './types';
+import type { AppScreen, NotationMode, QuickTestSummary, QuizQuestion, Unit1TestResult, UserProfile } from './types';
 import { ALL_LESSONS, ALL_UNITS, QUICK_TEST_14_QUESTIONS } from './data/unitsData';
 import { MAJOR_OPTIONS, PRESET_GOALS } from './data/constants';
-import { buildShuffledQuickTestQuestions, getWarmupLessonId } from './utils/curriculum';
+import { LEVEL_MASTERY_PASS_SCORE, buildShuffledQuickTestQuestions, getWarmupLessonId } from './utils/curriculum';
 import {
   clearQuickTestSession,
   createQuickTestSession,
@@ -164,10 +164,12 @@ interface PersistedState {
   hasCompletedQuickTest?: boolean;
   assessmentLocked?: boolean;
   completedLessonIds: number[];
+  visitedLessonIds?: number[];
   masteredUnitIds: number[];
   gapUnitIds: number[];
   savedAnchorLessonIds: number[];
   nextLessonId?: number | null;
+  unit1TestResult?: Unit1TestResult | null;
 }
 
 function loadInitialState(): PersistedState {
@@ -185,10 +187,12 @@ function loadInitialState(): PersistedState {
     hasCompletedQuickTest: false,
     assessmentLocked: false,
     completedLessonIds: [],
+    visitedLessonIds: [],
     masteredUnitIds: [],
     gapUnitIds: [],
     savedAnchorLessonIds: [],
     nextLessonId: null,
+    unit1TestResult: null,
   };
 }
 
@@ -547,9 +551,11 @@ export default function App() {
       const isEmpty =
         !state.user &&
         state.completedLessonIds.length === 0 &&
+        (!state.visitedLessonIds || state.visitedLessonIds.length === 0) &&
         state.masteredUnitIds.length === 0 &&
         state.gapUnitIds.length === 0 &&
-        state.savedAnchorLessonIds.length === 0;
+        state.savedAnchorLessonIds.length === 0 &&
+        !state.unit1TestResult;
       if (isEmpty) {
         localStorage.removeItem(STORAGE_KEY);
       } else {
@@ -1110,9 +1116,11 @@ export default function App() {
       hasCompletedQuickTest: false,
       assessmentLocked: false,
       completedLessonIds: [],
+      visitedLessonIds: [],
       masteredUnitIds: [],
       gapUnitIds: [],
       savedAnchorLessonIds: [],
+      unit1TestResult: null,
     };
     const emptyDraft = createInitialDraftFromUser(null);
 
@@ -1249,7 +1257,33 @@ export default function App() {
     });
   }
 
+  function handleCompleteUnit1Test(result: Unit1TestResult) {
+    setState((prev) => {
+      const passed = result.completed && result.correctCount >= LEVEL_MASTERY_PASS_SCORE;
+      return {
+        ...prev,
+        unit1TestResult: result,
+        masteredUnitIds: passed
+          ? Array.from(new Set([...prev.masteredUnitIds, 1]))
+          : prev.masteredUnitIds,
+        gapUnitIds: passed ? prev.gapUnitIds.filter((id) => id !== 1) : prev.gapUnitIds,
+      };
+    });
+  }
+
+  function markLessonVisited(lessonId: number) {
+    setState((prev) => {
+      const existing = prev.visitedLessonIds ?? [];
+      if (existing.includes(lessonId)) return prev;
+      return {
+        ...prev,
+        visitedLessonIds: [...existing, lessonId],
+      };
+    });
+  }
+
   function handleEnterLessonDirect(lessonId: number, unitIdOverride?: number) {
+    markLessonVisited(lessonId);
     const lessonObj = ALL_LESSONS.find((l) => l.id === lessonId);
     const warmupId = getWarmupLessonId(lessonId, state.completedLessonIds, ALL_LESSONS);
     const nextExpanded = unitIdOverride ?? lessonObj?.unitId ?? routeRef.current.expandedUnitId;
@@ -1273,6 +1307,7 @@ export default function App() {
   }
 
   function handleStartLessonSkipGate(lessonId: number) {
+    markLessonVisited(lessonId);
     const lessonObj = ALL_LESSONS.find((l) => l.id === lessonId);
     const nextExpanded = lessonObj?.unitId ?? routeRef.current.expandedUnitId;
     const nextFields = {
@@ -1304,6 +1339,7 @@ export default function App() {
     setState((prev) => ({
       ...prev,
       completedLessonIds: nextCompleted,
+      visitedLessonIds: Array.from(new Set([...(prev.visitedLessonIds ?? []), lessonId])),
       savedAnchorLessonIds: nextAnchors,
       nextLessonId: targetNextLessonId,
     }));
@@ -1311,7 +1347,7 @@ export default function App() {
     // Check if this was the last incomplete lesson in its unit -> offer Grand Workshop
     if (lesson) {
       const unit = ALL_UNITS.find((u) => u.id === lesson.unitId);
-      if (unit && unit.lessonIds.every((id) => nextCompleted.includes(id))) {
+      if (unit && unit.lessonIds.length > 0 && unit.lessonIds.every((id) => nextCompleted.includes(id))) {
         replaceRoute({
           screen: 'unit-workshop',
           activeUnitId: unit.id,
@@ -1485,9 +1521,9 @@ export default function App() {
       <TopBar
         currentScreen={screen}
         user={state.user}
-        completedCount={state.completedLessonIds.length}
+        completedCount={state.completedLessonIds.filter((id) => ALL_LESSONS.some((l) => l.id === id)).length}
         totalLessons={ALL_LESSONS.length}
-        savedAnchorsCount={state.savedAnchorLessonIds.length}
+        savedAnchorsCount={state.savedAnchorLessonIds.filter((id) => ALL_LESSONS.some((l) => l.id === id)).length}
         hasTestResults={Boolean(quickTestSummary)}
         canAccessLessons={canAccessLessons}
         canGoBack={canGoBack}
@@ -1675,6 +1711,7 @@ export default function App() {
           units={ALL_UNITS}
           lessons={ALL_LESSONS}
           completedLessonIds={state.completedLessonIds}
+          visitedLessonIds={state.visitedLessonIds ?? []}
           masteredUnitIds={state.masteredUnitIds}
           gapUnitIds={state.gapUnitIds}
           nextUpLessonId={state.nextLessonId ?? null}
@@ -1741,6 +1778,8 @@ export default function App() {
             });
           }}
           onCompleteUnitRetest={handleCompleteUnitRetest}
+          unit1TestResult={state.unit1TestResult ?? null}
+          onCompleteUnit1Test={handleCompleteUnit1Test}
           onFinalizePlacement={handleFinalizePlacement}
           onBackToResults={
             quickTestSummary

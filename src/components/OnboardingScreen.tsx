@@ -444,32 +444,32 @@ export function OnboardingScreen({
 
   return (
     <main
-      className={`mx-auto max-w-6xl px-3.5 pt-6 sm:px-6 sm:pt-8 lg:pt-10 space-y-8 ${
-        isFormOpen ? 'pb-[42vh] sm:pb-64' : 'pb-6 sm:pb-8 lg:pb-10'
+      className={`mx-auto max-w-6xl px-4 pt-11 sm:px-6 sm:pt-16 lg:pt-20 space-y-10 ${
+        isFormOpen ? 'pb-[42vh] sm:pb-64' : 'pb-10 sm:pb-12 lg:pb-16'
       }`}
     >
       {/* Hero Section: Centered vertical flow (1. Text block -> 2. Engineering illustration -> 3. Action button) */}
-      <section dir="rtl" className="mx-auto flex max-w-3xl flex-col items-center text-center space-y-4 sm:space-y-6">
+      <section dir="rtl" className="mx-auto flex max-w-3xl flex-col items-center text-center space-y-6 sm:space-y-8">
         {/* 1. Arabic Hero Text Block */}
-        <div className="w-full max-w-3xl space-y-2.5 sm:space-y-3.5">
-          <p className="text-xs font-semibold text-blue-700 sm:text-sm">
+        <div className="w-full max-w-2xl space-y-3.5 sm:space-y-4">
+          <p className="mx-auto text-center text-xs font-semibold text-blue-700 sm:text-sm">
             لطلاب الهندسة والتقنية
           </p>
-          <h1 className="font-display whitespace-nowrap text-[clamp(0.8rem,3.75vw,1.3rem)] font-bold leading-tight text-slate-900 sm:text-[1.6rem] md:text-3xl lg:text-[2.05rem]">
+          <h1 className="font-display mx-auto max-w-md text-center text-[1.4rem] font-bold leading-[1.4] text-slate-900 sm:max-w-2xl sm:text-3xl sm:leading-tight lg:text-[2.1rem]">
             الدكتور يشرح… بينما أنت تحاول تذكّر الأساسيات؟
           </h1>
-          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+          <p className="mx-auto max-w-xl text-center text-sm leading-[1.8] text-slate-600 sm:text-base sm:leading-relaxed">
             معظم أفكار المحاضرات تعتمد على أساس رياضي أو فيزيائي نسيته من المدرسة. وبدل التشتت بين الكتب والفيديوهات، تقدم لك مسـار المفاهيم التي تحتاجها وتمارينها في مكان واحد
           </p>
         </div>
 
         {/* 2. Seamless Engineering/Physics Illustration */}
-        <div dir="ltr" className="mx-auto w-full max-w-[260px] sm:max-w-[340px] lg:max-w-[380px]">
+        <div dir="ltr" className="mx-auto w-full max-w-[250px] pt-1 sm:max-w-[330px] sm:pt-2 lg:max-w-[370px]">
           <svg
             viewBox="0 0 620 420"
             role="img"
             aria-label="رسم توضيحي هندسي وفيزيائي يجمع الفرجار والمثلثات الهندسية والدوائر الكهربائية والموجات"
-            className="mx-auto block h-auto max-h-[175px] w-full select-none sm:max-h-[230px] lg:max-h-[255px]"
+            className="mx-auto block h-auto max-h-[165px] w-full select-none sm:max-h-[225px] lg:max-h-[250px]"
           >
             {/* Top-left 30° right triangle */}
             <polygon
@@ -658,12 +658,12 @@ export function OnboardingScreen({
         </div>
 
         {/* 3. Action Button right below the illustration */}
-        <div className="flex justify-center">
+        <div className="flex justify-center pt-1 sm:pt-2">
           <button
             type="button"
             aria-expanded={isFormOpen}
             onClick={handleScrollToForm}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600/30 cursor-pointer"
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600/30 cursor-pointer"
           >
             <span>ابدا وأدخل بياناتك</span>
             <ArrowDown className="h-4 w-4" />

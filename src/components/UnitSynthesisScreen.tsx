@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Award, CheckCircle2, Wrench, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, CheckCircle2, Lock, Wrench, XCircle } from 'lucide-react';
 import type { LessonData, UnitData, UserProfile } from '../types';
 import { formatMathText } from '../utils/notation';
 import { diagnoseComboMistake } from '../utils/curriculum';
@@ -95,40 +95,70 @@ export function UnitSynthesisScreen({
             <p className="text-sm leading-relaxed text-slate-600">{formatMathText(unit.workshop.storyIntro, notation)}</p>
           </div>
 
-          <div className="rounded-2xl bg-slate-900 p-6 text-center text-white space-y-2">
-            <div className="text-xs text-slate-400">مسألة جامعة تدمج أدوات الوحدة معاً:</div>
-            <div className="font-math text-xl font-bold sm:text-2xl" dir="ltr">
-              {formatMathText(unit.workshop.combinedProblem, notation)}
-            </div>
-            <div className="text-xs font-semibold text-emerald-400">
-              النتيجة المبسطة: <span className="font-math">{formatMathText(unit.workshop.combinedResult, notation)}</span>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <h2 className="text-sm font-bold text-slate-900">شاهد كيف تشتغل كل أداة بالترتيب:</h2>
-            {unit.workshop.colorSteps.map((cs, idx) => (
-              <div key={idx} className={`rounded-xl border p-4 space-y-1 ${cs.colorClass}`}>
-                <div className="text-xs font-bold">{formatMathText(cs.toolName, notation)}</div>
-                <p className="text-sm font-medium">{formatMathText(cs.stepText, notation)}</p>
+          {unit.id === 1 ? (
+            <div className="rounded-2xl border border-blue-200 bg-blue-50/45 p-6 sm:p-7 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900">
+                  تكامل المعرفة
+                </h2>
+                <span className="inline-flex items-center rounded-lg border border-blue-200 bg-white px-3 py-1 text-xs font-bold text-blue-700 shadow-2xs">
+                  قريباً ✨
+                </span>
               </div>
-            ))}
-          </div>
+              <p className="text-sm leading-relaxed text-slate-700">
+                شاهد كيف ترتبط دروس الوحدة ببعضها، وكيف تتكامل القوانين والمفاهيم التي تعلمتها لتُستخدم معاً في حل مسألة واقعية من الحياة والتخصص الهندسي.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="rounded-2xl bg-slate-900 p-6 text-center text-white space-y-2">
+                <div className="text-xs text-slate-400">مسألة جامعة تدمج أدوات الوحدة معاً:</div>
+                <div className="font-math text-xl font-bold sm:text-2xl" dir="ltr">
+                  {formatMathText(unit.workshop.combinedProblem, notation)}
+                </div>
+                <div className="text-xs font-semibold text-emerald-400">
+                  النتيجة المبسطة: <span className="font-math">{formatMathText(unit.workshop.combinedResult, notation)}</span>
+                </div>
+              </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1">
-            <div className="text-xs font-bold text-slate-800">ماذا تنتج هذه الأدوات في الواقع الهندسي؟</div>
-            <div className="text-sm font-bold text-blue-900">{formatMathText(unit.workshop.realWorldAssemblyTitle, notation)}</div>
-            <p className="text-xs text-slate-600">{formatMathText(unit.workshop.realWorldAssemblyDesc, notation)}</p>
-          </div>
+              <div className="space-y-3">
+                <h2 className="text-sm font-bold text-slate-900">شاهد كيف تشتغل كل أداة بالترتيب:</h2>
+                {unit.workshop.colorSteps.map((cs, idx) => (
+                  <div key={idx} className={`rounded-xl border p-4 space-y-1 ${cs.colorClass}`}>
+                    <div className="text-xs font-bold">{formatMathText(cs.toolName, notation)}</div>
+                    <p className="text-sm font-medium">{formatMathText(cs.stepText, notation)}</p>
+                  </div>
+                ))}
+              </div>
 
-          <button
-            type="button"
-            onClick={() => setStep('combo-test')}
-            className="min-h-[46px] inline-flex items-center gap-2 rounded-xl bg-blue-700 px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-800 transition-colors"
-          >
-            <span>ابدأ اختبار الوحدة التركيبي</span>
-            <ArrowLeft className="h-4 w-4" />
-          </button>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1">
+                <div className="text-xs font-bold text-slate-800">ماذا تنتج هذه الأدوات في الواقع الهندسي؟</div>
+                <div className="text-sm font-bold text-blue-900">{formatMathText(unit.workshop.realWorldAssemblyTitle, notation)}</div>
+                <p className="text-xs text-slate-600">{formatMathText(unit.workshop.realWorldAssemblyDesc, notation)}</p>
+              </div>
+            </>
+          )}
+
+          {unit.id === 1 ? (
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="min-h-[46px] inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-6 py-2.5 text-sm font-bold text-slate-400 cursor-not-allowed opacity-85"
+            >
+              <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>اكتشف ترابط الدروس</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setStep('combo-test')}
+              className="min-h-[46px] inline-flex items-center gap-2 rounded-xl bg-blue-700 px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-800 transition-colors"
+            >
+              <span>ابدأ اختبار الوحدة التركيبي</span>
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+          )}
         </section>
       )}
 

@@ -308,3 +308,10 @@ export interface QuickTestSummary {
   timedOut?: boolean;
   isRetake?: boolean;
 }
+
+export interface Unit1TestResult {
+  completed: boolean;
+  correctCount: number;
+  totalCount: number;
+}
+

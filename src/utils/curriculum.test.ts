@@ -89,6 +89,7 @@ test('selects warm-up lesson safely without asking uncompleted lessons', () => {
 test('checks unit completion and diagnoses combo mistakes to the weak lesson', () => {
   assert.equal(isUnitLessonsComplete(mockUnits[0], [1]), false);
   assert.equal(isUnitLessonsComplete(mockUnits[0], [1, 2]), true);
+  assert.equal(isUnitLessonsComplete({ ...mockUnits[1], lessonIds: [] }, []), false);
 
   const combo: ComboQuestion = {
     id: 'c1',
@@ -183,8 +184,14 @@ test('enforces at least 8 out of 10 (80%) to pass a level', () => {
   });
 });
 
-test('every lesson includes scientific storytelling title and 5-stage discovery journey', () => {
-  assert.equal(ALL_LESSONS.length, 34);
+test('every active lesson includes scientific storytelling title and 5-stage discovery journey', () => {
+  assert.equal(ALL_LESSONS.length, 13);
+  for (const emptyUnitId of [2, 3, 4, 5]) {
+    const unit = ALL_UNITS.find((u) => u.id === emptyUnitId);
+    assert.ok(unit);
+    assert.deepEqual(unit.lessonIds, []);
+    assert.equal(ALL_LESSONS.some((l) => l.unitId === emptyUnitId), false);
+  }
   for (const lesson of ALL_LESSONS) {
     assert.ok(lesson.scientificTitle.trim().length > 0, `Lesson ${lesson.id} missing scientificTitle`);
     assert.ok(lesson.storyTitle.trim().length > 0, `Lesson ${lesson.id} missing storyTitle`);

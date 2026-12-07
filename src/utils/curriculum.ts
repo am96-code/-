@@ -98,24 +98,35 @@ export const QUICK_TEST_UNIT_QUOTAS: Record<number, number> = {
   6: 2,
 };
 
+interface QuickTestCandidate {
+  unitId: number;
+  lessonId: number;
+  label: string;
+  question: QuizQuestion;
+}
+
 function getUnitQuickTestCandidates(
   unitId: number,
   allLessons: LessonData[]
-): { lesson: LessonData; question: QuizQuestion }[] {
+): QuickTestCandidate[] {
   const unitLessons = allLessons
     .filter((l) => l.unitId === unitId)
     .sort((a, b) => a.id - b.id);
-  if (unitLessons.length === 0) return [];
 
   const lessonById = new Map(unitLessons.map((l) => [l.id, l]));
-  const candidates: { lesson: LessonData; question: QuizQuestion }[] = [];
+  const candidates: QuickTestCandidate[] = [];
   const seenPrompts = new Set<string>();
 
-  const pushUnique = (lesson: LessonData, question: QuizQuestion) => {
+  const pushUnique = (lesson: LessonData | undefined, question: QuizQuestion) => {
     const key = question.prompt.trim();
     if (seenPrompts.has(key)) return;
     seenPrompts.add(key);
-    candidates.push({ lesson, question });
+    candidates.push({
+      unitId,
+      lessonId: lesson?.id ?? question.lessonId,
+      label: lesson ? lesson.title.split(':')[0] : getLevelLabel(unitId),
+      question,
+    });
   };
 
   // Round-robin through skipQuestions so every lesson in the unit is represented evenly first
@@ -127,7 +138,7 @@ function getUnitQuickTestCandidates(
     }
   }
 
-  // Append level mastery questions mapped to their unit lessons
+  // Append level mastery questions mapped to their unit lessons (or level label if unit has no lessons)
   const masteryPool = LEVEL_MASTERY_QUESTIONS[unitId] ?? [];
   for (const mq of masteryPool) {
     const lesson = lessonById.get(mq.lessonId) ?? unitLessons[0];
@@ -150,20 +161,20 @@ export function buildInitialQuickTestQuestions(allLessons: LessonData[]): QuizQu
     .map(Number)
     .sort((a, b) => a - b);
 
-  const picked: { lesson: LessonData; question: QuizQuestion }[] = [];
+  const picked: QuickTestCandidate[] = [];
 
   for (const unitId of orderedUnits) {
     const quota = QUICK_TEST_UNIT_QUOTAS[unitId] ?? 0;
     const candidates = getUnitQuickTestCandidates(unitId, allLessons);
-    const chosen = candidates.slice(0, quota).sort((a, b) => a.lesson.id - b.lesson.id);
+    const chosen = candidates.slice(0, quota).sort((a, b) => a.lessonId - b.lessonId);
     picked.push(...chosen);
   }
 
-  return picked.map(({ lesson, question }, idx) => ({
+  return picked.map(({ unitId, lessonId, label, question }, idx) => ({
     id: `qt-${question.id}`,
-    unitId: lesson.unitId,
-    lessonId: lesson.id,
-    prompt: `س${idx + 1} (${lesson.title.split(':')[0]}): ${question.prompt}`,
+    unitId,
+    lessonId,
+    prompt: `س${idx + 1} (${label}): ${question.prompt}`,
     options: question.options,
     correctIndex: question.correctIndex,
     explanation: question.explanation,
@@ -180,7 +191,7 @@ export function buildShuffledQuickTestQuestions(
     .sort((a, b) => a - b);
 
   const prevIds = new Set(previousQuestions.map((q) => q.id));
-  const picked: { lesson: LessonData; question: QuizQuestion }[] = [];
+  const picked: QuickTestCandidate[] = [];
 
   for (const unitId of orderedUnits) {
     const quota = QUICK_TEST_UNIT_QUOTAS[unitId] ?? 0;
@@ -207,11 +218,11 @@ export function buildShuffledQuickTestQuestions(
 
   const shuffled = shuffleWithRng(picked, rng);
 
-  return shuffled.map(({ lesson, question }, idx) => ({
+  return shuffled.map(({ unitId, lessonId, label, question }, idx) => ({
     id: `qt-${question.id}`,
-    unitId: lesson.unitId,
-    lessonId: lesson.id,
-    prompt: `س${idx + 1} (${lesson.title.split(':')[0]}): ${question.prompt}`,
+    unitId,
+    lessonId,
+    prompt: `س${idx + 1} (${label}): ${question.prompt}`,
     options: question.options,
     correctIndex: question.correctIndex,
     explanation: question.explanation,
@@ -297,7 +308,7 @@ export function getWarmupLessonId(
 }
 
 export function isUnitLessonsComplete(unit: UnitData, completedLessonIds: number[]): boolean {
-  return unit.lessonIds.every((id) => completedLessonIds.includes(id));
+  return unit.lessonIds.length > 0 && unit.lessonIds.every((id) => completedLessonIds.includes(id));
 }
 
 export function deriveUnitStatus(
